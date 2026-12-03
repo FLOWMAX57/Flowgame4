@@ -1,0 +1,12 @@
+      - name: Initialize Capacitor and build Android APK
+        run: |
+          cd game_build
+          npm init -y >/dev/null
+          node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.name="last-signal-flow"; p.description="LAST SIGNAL Stage 1"; fs.writeFileSync("package.json", JSON.stringify(p, null, 2));'
+          npm install --no-audit --no-fund @capacitor/core @capacitor/android @capacitor/cli
+          npx --yes cap init "LAST SIGNAL" "com.flowmax57.lastsignal" --web-dir=.
+          npx --yes cap add android
+          npx --yes cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
