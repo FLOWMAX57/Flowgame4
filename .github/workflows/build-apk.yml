@@ -1,46 +1,12 @@
-name: Build LAST SIGNAL APK
-
-on:
-  workflow_dispatch:
-
-jobs:
-  build-apk:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Extract stage 1 zip
-        run: |
-          mkdir -p game_build
-          unzip -o -q last-signal-stage-1.zip -d game_build
-          ls -la game_build
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "17"
-
       - name: Initialize Capacitor and build Android APK
         run: |
           cd game_build
-          npm init -y
-          npm install @capacitor/core @capacitor/android
-          npx cap init "LAST SIGNAL" "com.flowmax57.lastsignal" --web-dir=.
-          npx cap add android
-          npx cap sync android
+          npm init -y >/dev/null
+          node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.name="last-signal-flow"; p.description="LAST SIGNAL Stage 1"; fs.writeFileSync("package.json", JSON.stringify(p, null, 2));'
+          npm install --no-audit --no-fund @capacitor/core @capacitor/android @capacitor/cli
+          npx --yes cap init "LAST SIGNAL" "com.flowmax57.lastsignal" --web-dir=.
+          npx --yes cap add android
+          npx --yes cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: LAST-SIGNAL-Stage1-APK
-          path: game_build/android/app/build/outputs/apk/debug/app-debug.apk
